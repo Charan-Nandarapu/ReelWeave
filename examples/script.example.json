@@ -1,0 +1,16 @@
+{
+  "title": "A Sample Technology Explainer",
+  "hook": "How does this technology actually work?",
+  "voiceover": "This is a sample narration. Replace it with a script generated from facts you have reviewed.",
+  "on_screen_text": ["A clear opening idea", "One concept at a time"],
+  "caption": "A short caption explaining the topic.",
+  "hashtags": ["#Technology", "#AI"],
+  "fact_check_notes": ["Verify every factual claim before publishing."],
+  "visual_storyboard": [
+    {
+      "narration": "This is a sample narration.",
+      "visual_query": "abstract technology network connections",
+      "visual_type": "video"
+    }
+  ]
+}
