@@ -1,0 +1,44 @@
+{
+  "channel_name": "NextByte",
+  "tagline": "AI • TECH • TOOLS • TIPS",
+  "colors": {
+    "light": "#E8F2F1",
+    "aqua": "#96CAD3",
+    "blue": "#437B98",
+    "navy": "#1D3F5A"
+  },
+  "typography": {
+    "font_name": "DejaVu Sans"
+  },
+  "captions": {
+    "font_size": 6.5,
+    "primary_colour": "&H00FFFFFF",
+    "outline_colour": "&H00000000",
+    "outline": 2,
+    "shadow": 1,
+    "alignment": 5
+  },
+  "watermark": {
+    "enabled": true,
+    "text": "NextByte",
+    "font_size": 24,
+    "color": "0x96CAD3",
+    "opacity": 0.9,
+    "right_margin": 28,
+    "bottom_margin": 48
+  },
+  "logo": {
+    "enabled": true,
+    "path": "data/assets/nextbyte_mascot_overlay.png",
+    "width": 112,
+    "margin": 22,
+    "opacity": 0.96
+  },
+  "tagline_overlay": {
+    "enabled": true,
+    "duration": 3.0,
+    "font_size": 20,
+    "top_margin": 88,
+    "box_opacity": 0.78
+  }
+}
