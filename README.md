@@ -4,69 +4,57 @@
 
 ReelWeave is an open-source, configurable workflow for turning research-backed ideas into short-form videos. It combines AI-assisted scriptwriting, narration-aware visual storyboards, text-to-speech, contextual stock-media retrieval, subtitle generation, FFmpeg rendering, and an optional publishing adapter.
 
-The goal is to provide a reusable foundation—not a locked-down video editor or a hosted service. Clone it, change the providers, customize the visual identity, and build a workflow that fits your own content operation.
+It is a reusable foundation—not a locked-down editor or hosted service. Clone it, replace providers, customize your visual identity, and build a workflow for your own content operation.
 
-> **Safety by default:** the included workflow generates local preview videos. Publishing is an explicit, separately configured step and defaults to private visibility.
+> **Safe by default:** the GitHub workflows validate code and build preview videos only. Publishing is a separate, deliberate action and defaults to private visibility.
 
 ## What it does
 
-- **Research-to-script:** creates a concise narration from facts supplied by the operator. It is instructed not to invent factual claims.
-- **Narration-aware storyboards:** divides narration into ordered scene excerpts and associates each scene with a visual search query.
-- **Contextual visual storytelling:** supports literal, comparative, and metaphorical imagery when the visual meaning remains relevant to the narration.
-- **Voice generation:** creates narration with Kokoro TTS.
-- **Contextual media:** searches Pixabay for scene-specific video and image assets, records source-page metadata, and keeps a fallback path.
-- **Video rendering:** creates vertical 9:16 videos, subtitles, overlays, and a final H.264/AAC MP4 using FFmpeg.
-- **Topic discovery:** includes an RSS-based discovery module that filters recent articles and extracts candidate supporting statements. Human review is still required before treating extracted text as verified facts.
-- **Queue processing:** reads a simple CSV file with user-defined content IDs.
-- **Optional publishing:** includes a YouTube upload adapter. It is disabled unless explicitly configured and defaults to private uploads.
+- Generates scripts from operator-reviewed facts using a local Ollama model.
+- Creates ordered storyboards whose narration excerpts align with the voiceover.
+- Supports literal, comparative, and metaphorical visual storytelling.
+- Generates narration with Kokoro TTS.
+- Retrieves contextual video and image assets from Pixabay and records a media manifest.
+- Renders vertical 9:16 video with subtitles and configurable overlays using FFmpeg.
+- Discovers candidate topics from RSS feeds. Human review is required; discovery is not fact verification.
+- Reads a simple CSV queue with user-defined content IDs.
+- Includes an optional YouTube upload adapter. It defaults to private.
 
-## Workflow overview
+## Workflow
 
 ```mermaid
 flowchart TD
-    A[Topic and source material] --> B[Operator review of facts]
-    B --> C[AI script generation]
-    C --> D[Narration-aligned storyboard]
-    D --> E[Scene-specific media retrieval]
-    E --> F[Kokoro text-to-speech]
-    F --> G[FFmpeg video rendering]
-    G --> H[Preview MP4]
-    H --> I{Explicit publish step?}
-    I -->|No| J[Review and revise]
-    I -->|Yes| K[Configured publishing adapter]
+ A[Topic and source material] --> B[Operator reviews facts]
+ B --> C[AI script generation]
+ C --> D[Narration-aligned storyboard]
+ D --> E[Scene media retrieval]
+ E --> F[FFmpeg rendering]
+ C --> G[Kokoro narration]
+ G --> F
+ F --> H[Preview MP4]
+ H --> I{Explicit publish action?}
+ I -->|No| J[Review and revise]
+ I -->|Yes| K[Configured publishing adapter]
 ```
 
 ## Project structure
 
 ```text
 ReelWeave/
-├── .github/workflows/
-│   ├── validate.yml
-│   └── preview.yml
-├── config/
-│   ├── branding.example.json
-│   └── settings.example.env
-├── data/
-│   ├── input/
-│   ├── output/
-│   └── temp/
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── SETUP.md
-│   ├── CONTENT_QUEUE.md
-│   └── STORYBOARD_GUIDE.md
-├── examples/
-│   ├── content_queue.example.csv
-│   └── script.example.json
+├── .github/workflows/       # validation and manual preview
+├── config/                  # branding and environment examples
+├── data/                    # local queue, inputs, outputs and temp files
+├── docs/                    # setup, architecture, queue and storyboard guide
+├── examples/                # sample queue row and script JSON
 ├── src/
-│   ├── ai/
-│   ├── audio/
-│   ├── discovery/
-│   ├── media/
-│   ├── publishing/
-│   ├── queue/
-│   ├── video/
-│   └── workflow/
+│   ├── ai/                  # Ollama script generation
+│   ├── audio/               # Kokoro narration
+│   ├── discovery/            # RSS topic candidates
+│   ├── media/                # Pixabay retrieval
+│   ├── publishing/           # optional YouTube adapter
+│   ├── queue/                # CSV queue reader
+│   ├── video/                 # storyboard, branding, rendering
+│   └── workflow/             # preview orchestration
 ├── tests/
 ├── .env.example
 ├── .gitignore
@@ -77,91 +65,88 @@ ReelWeave/
 
 ## Quick start
 
-See **[docs/SETUP.md](docs/SETUP.md)** for operating-system dependencies, Ollama setup, Python installation, provider configuration, and first preview.
-
-At a glance:
-
-1. Install Python 3.11+, FFmpeg/ffprobe, and Ollama.
-2. Clone the repository and create a virtual environment.
-3. Install `requirements.txt`.
-4. Copy `.env.example` to `.env` and add your own provider settings.
-5. Copy `config/branding.example.json` to `config/branding.json`.
-6. Add a reviewed item to `data/content_queue.csv`.
-7. Run the workflow in preview mode.
+See [docs/SETUP.md](docs/SETUP.md) for detailed installation instructions.
 
 ```bash
-python -m venv .venv
+git clone https://github.com/Charan-Nandarapu/ReelWeave.git
+cd ReelWeave
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 cp .env.example .env
 cp config/branding.example.json config/branding.json
+cp examples/content_queue.example.csv data/content_queue.csv
 ```
 
-## Content IDs are yours to choose
+Install Python 3.11+, FFmpeg/ffprobe, and Ollama first. Pull a compatible Ollama model, add your Pixabay API key to `.env`, and edit the branding configuration.
 
-ReelWeave does not require a numbered sequence or a particular prefix. Use any unique ID containing letters, digits, underscores, or hyphens, for example:
+Generate a local preview:
+
+```bash
+python -m src.workflow.generate_preview --content-id sample-ai-explainer-001
+```
+
+## Flexible content IDs
+
+There is no required numbering pattern or prefix. Examples:
 
 - `sample-ai-explainer-001`
-- `robotics_story_march`
+- `robotics_story_v2`
 - `how-llms-work`
 
-The same ID ties together script, narration, media, and rendered output files. Keep IDs stable once an item enters the queue.
+IDs must contain only letters, digits, underscores or hyphens and must be unique in the queue. The same ID names the script, narration, visual assets and rendered file.
 
-## Visual storytelling philosophy
+## Contextual visual storytelling
 
-ReelWeave uses **Contextual Metaphorical Visual Storytelling**:
+ReelWeave uses three visual modes:
 
-1. **Literal:** show the subject being discussed.
-2. **Comparative:** use two contrasting visuals when the narration compares outcomes, quality, scale, or behaviour.
-3. **Metaphorical:** use an understandable analogy when it makes an abstract idea easier to grasp.
+1. **Literal:** depict the topic directly.
+2. **Comparative:** use contrasting visuals to clarify a comparison.
+3. **Metaphorical:** use an understandable analogy to make an abstract idea accessible.
 
-A visual does not have to be a literal depiction of every spoken word. It must, however, support the meaning of the narration and avoid misleading viewers. See [the storyboard guide](docs/STORYBOARD_GUIDE.md).
+Visuals need not literally depict every spoken phrase, but they must support the narration and must not mislead viewers. Read [the storyboard guide](docs/STORYBOARD_GUIDE.md).
 
-## Providers and current scope
+## Included providers and scope
 
-| Capability | Included implementation | Notes |
+| Capability | Implementation | Notes |
 |---|---|---|
-| Script generation | Ollama local API | Model configurable through environment |
-| Storyboard normalization | Python | Keeps scene excerpts in narration order |
-| Text-to-speech | Kokoro | English pipeline supplied in this starter |
-| Stock media | Pixabay | API key required; observe provider terms |
-| Rendering | FFmpeg | Vertical 720 × 1280 output |
-| Queue | CSV | Local and easy to replace |
-| Topic discovery | RSS + article extraction | Review extracted statements before use |
-| Publishing | YouTube adapter | Optional; private by default |
-| Instagram publishing | Not included | Add an adapter using the platform's current official API |
+| Script generation | Ollama local API | Model configurable |
+| Storyboard | Python | Ordered narration excerpt validation |
+| Narration | Kokoro | English pipeline in this starter |
+| Stock media | Pixabay | API key and license review required |
+| Rendering | FFmpeg | Vertical 720 × 1280 MP4 |
+| Queue | CSV | Replaceable with another backend |
+| Topic discovery | RSS | Human fact review required |
+| Publishing | YouTube adapter | Optional, private by default |
+| Instagram publishing | Not included | Add an adapter against the current official API |
 
-The public starter intentionally does not include any personal channel, mascot, spreadsheet, cloud credential, or deployment schedule. A private deployment may use additional integrations; those are not assumed here.
+This public starter intentionally excludes personal channel branding, private spreadsheets, credentials, deployment identifiers and schedules.
 
 ## Responsible use
 
-- Supply sources you are entitled to access and use.
-- Review facts, dates, names, numbers, claims, and generated scripts before publication.
-- Verify that every media asset is licensed for your intended use. The media manifest records the provider page where available; it is not a legal determination.
-- Do not remove creator attribution or violate media-provider terms.
-- Review platform policies and current API requirements before enabling uploads.
-- Keep tokens, OAuth files, API keys, service-account files, and private datasets out of Git.
-- Do not automatically publish unreviewed content.
+- Use source material you are entitled to access.
+- Verify claims, numbers, dates, names and context before publication.
+- Review each asset's license and suitability for your intended use.
+- The media manifest is provenance metadata, not legal advice.
+- Keep keys, OAuth tokens, service accounts and private datasets out of Git.
+- Do not automatically publish unreviewed outputs.
 
-## Development
-
-Compile and run the tests:
+## Validate
 
 ```bash
 python -m compileall -q src tests
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs lightweight validation on pull requests and pushes. The manual preview workflow is opt-in and does not publish videos.
+GitHub Actions performs validation on pull requests and pushes. The manual preview workflow only builds an artefact; it does not upload to social platforms.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please include reproducible steps, expected behaviour, actual behaviour, and logs with secrets removed. For provider integrations, prefer small adapters behind clear interfaces.
+Issues and pull requests are welcome. Include reproducible steps, expected and actual behaviour, and logs with secrets removed. Provider integrations should be isolated behind small, well-documented adapters.
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ---
 
