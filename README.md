@@ -1,5 +1,5 @@
 
-# AI Reels Engine
+# ReelWeave
 
 <p align="center">
   <strong>From a topic and verified facts to a finished, narrated, story-led short video.</strong><br/>
@@ -10,7 +10,7 @@
 
 ## What this project does
 
-AI Reels Engine is an automation system for producing short-form vertical videos. It turns a queue of researched content ideas into narrated videos with scene changes, subtitles, visual branding and publishing metadata.
+ReelWeave is an automation system for producing short-form vertical videos. It turns a queue of researched content ideas into narrated videos with scene changes, subtitles, visual branding and publishing metadata.
 
 Its guiding principle is simple:
 
@@ -122,14 +122,16 @@ These instructions describe how to create an independent setup. You will need yo
 
 Install the following:
 
-- Git
-- Python 3.11
-- FFmpeg
+- Git — [installation guide](docs/install-git.md)
+- Python 3.11 — [installation guide](docs/install-python.md)
+- FFmpeg — [installation guide](docs/install-ffmpeg.md)
 - A working internet connection
-- Ollama or a compatible local LLM runtime
-- Access to a Google Sheets document for the queue
-- A Pixabay developer account or equivalent media-provider configuration
-- A video-platform developer application if automated publishing is required
+- Ollama and a local LLM model — [runtime setup guide](docs/setup-ollama.md)
+- A Google account and Google Sheets access — [Google Sheets and service-account guide](docs/google-sheets.md)
+- A Pixabay developer account and API key — [Pixabay integration guide](docs/pixabay.md)
+- A Google Cloud project and YouTube Data API OAuth application for automated publishing — [YouTube integration guide](docs/youtube-oauth.md)
+
+Follow the guides before moving to the queue and integration configuration sections below.
 
 A machine with more memory and CPU capacity will make local model inference and rendering more comfortable. GPU acceleration is optional; the cloud workflow is configured to run on GitHub-hosted Linux runners.
 
@@ -194,7 +196,11 @@ The script generator reads its model and endpoint configuration from environment
 
 ### 5. Configure the content queue
 
-Create your own spreadsheet and a worksheet for the content queue. The integration expects a header row and uses named columns to find queue data.
+The content queue must be a **Google Sheets spreadsheet**, not an Excel file stored locally. The workflow connects to it through the Google Sheets API using a Google Cloud service account. Create the spreadsheet, create a worksheet named **Content Queue**, share it with the service account's email address, and configure its spreadsheet ID.
+
+Follow [docs/google-sheets.md](docs/google-sheets.md) for the complete, step-by-step process: enabling the API, creating a service account and JSON key, creating the spreadsheet and worksheet, granting access, setting the exact header row, and connecting it to local runs and GitHub Actions.
+
+The integration expects a header row and uses named columns to find queue data.
 
 At minimum, provide fields equivalent to:
 
@@ -217,14 +223,15 @@ The current sheet adapter also writes status, script and error values to configu
 
 The application reads local configuration from environment variables and expects provider credential files in a local credentials directory. Create all values in your own provider consoles; never copy credentials from another deployment.
 
-For an independent setup:
+Use the detailed integration guides below instead of guessing provider settings:
 
-1. Create a Google service account and grant it access to your own queue spreadsheet.
-2. Place its credential file at the local path expected by the Sheets adapter.
-3. Configure the spreadsheet identifier in your local environment.
-4. Create a media-provider API key and configure it for the media retrieval module.
-5. If publishing is required, create your own video-platform OAuth application, complete the consent flow and store the resulting token locally using the authentication helper.
-6. Keep all local credential files out of Git.
+1. **Google Sheets:** [Create the Google Cloud project, enable Sheets API, create the service account, share the queue spreadsheet, and configure credentials](docs/google-sheets.md).
+2. **Pixabay:** [Create an API key and configure media search](docs/pixabay.md).
+3. **YouTube publishing:** [Enable YouTube Data API v3, create OAuth client credentials, authorize the account, and store the token](docs/youtube-oauth.md).
+4. **Local environment:** Follow the configuration and verification steps in each guide. The application reads `.env` for local settings and reads credential JSON files from `credentials/`.
+5. **Credential safety:** Keep all local credential files out of Git. Never paste keys or token contents into source files, README files, issues or screenshots.
+
+For GitHub-hosted automation, complete [docs/github-actions.md](docs/github-actions.md) after the provider integrations are configured.
 
 The repository's gitignore excludes common environment files, credential directories, service-account JSON files and generated media. Do not weaken those exclusions to make setup easier.
 
