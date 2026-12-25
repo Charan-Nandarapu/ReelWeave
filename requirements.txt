@@ -1,0 +1,9 @@
+requests>=2.31
+python-dotenv>=1.0
+numpy>=1.26
+soundfile>=0.12
+kokoro>=0.9.4
+Pillow>=10.0
+google-api-python-client>=2.100
+google-auth>=2.20
+google-auth-oauthlib>=1.1
