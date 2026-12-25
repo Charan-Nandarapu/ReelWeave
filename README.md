@@ -6,7 +6,7 @@ ReelWeave is an open-source, configurable workflow for turning research-backed i
 
 It is a reusable foundation—not a locked-down editor or hosted service. Clone it, replace providers, customize your visual identity, and build a workflow for your own content operation.
 
-> **Safe by default:** the GitHub workflows validate code and build preview videos only. Publishing is a separate, deliberate action and defaults to private visibility.
+> **Safe by default:** GitHub Actions validates code and builds preview videos only. Publishing is a separate, deliberate action and defaults to private visibility.
 
 ## What it does
 
@@ -17,7 +17,7 @@ It is a reusable foundation—not a locked-down editor or hosted service. Clone 
 - Retrieves contextual video and image assets from Pixabay and records a media manifest.
 - Renders vertical 9:16 video with subtitles and configurable overlays using FFmpeg.
 - Discovers candidate topics from RSS feeds. Human review is required; discovery is not fact verification.
-- Reads a simple CSV queue with user-defined content IDs.
+- Reads a CSV queue with user-defined content IDs.
 - Includes an optional YouTube upload adapter. It defaults to private.
 
 ## Workflow
@@ -49,12 +49,12 @@ ReelWeave/
 ├── src/
 │   ├── ai/                  # Ollama script generation
 │   ├── audio/               # Kokoro narration
-│   ├── discovery/            # RSS topic candidates
-│   ├── media/                # Pixabay retrieval
-│   ├── publishing/           # optional YouTube adapter
-│   ├── queue/                # CSV queue reader
-│   ├── video/                 # storyboard, branding, rendering
-│   └── workflow/             # preview orchestration
+│   ├── discovery/           # RSS topic candidates
+│   ├── media/               # Pixabay retrieval
+│   ├── publishing/          # optional YouTube adapter
+│   ├── queue/               # CSV queue reader
+│   ├── video/               # storyboard, branding, rendering
+│   └── workflow/            # preview orchestration
 ├── tests/
 ├── .env.example
 ├── .gitignore
@@ -78,7 +78,7 @@ cp config/branding.example.json config/branding.json
 cp examples/content_queue.example.csv data/content_queue.csv
 ```
 
-Install Python 3.11+, FFmpeg/ffprobe, and Ollama first. Pull a compatible Ollama model, add your Pixabay API key to `.env`, and edit the branding configuration.
+Install Python 3.11+, FFmpeg/ffprobe, and Ollama first. Pull a compatible model, add your Pixabay API key to `.env`, and edit the branding configuration.
 
 Generate a local preview:
 
@@ -118,9 +118,9 @@ Visuals need not literally depict every spoken phrase, but they must support the
 | Queue | CSV | Replaceable with another backend |
 | Topic discovery | RSS | Human fact review required |
 | Publishing | YouTube adapter | Optional, private by default |
-| Instagram publishing | Not included | Add an adapter against the current official API |
+| Instagram publishing | Not included | Add an adapter using the platform's current official API |
 
-This public starter intentionally excludes personal channel branding, private spreadsheets, credentials, deployment identifiers and schedules.
+This public starter excludes personal channel branding, private spreadsheets, credentials, deployment identifiers and schedules.
 
 ## Responsible use
 
@@ -135,10 +135,10 @@ This public starter intentionally excludes personal channel branding, private sp
 
 ```bash
 python -m compileall -q src tests
-python -m unittest discover -s tests -v
+python -m unittest tests.test_storyboard tests.test_queue tests.test_discovery -v
 ```
 
-GitHub Actions performs validation on pull requests and pushes. The manual preview workflow only builds an artefact; it does not upload to social platforms.
+GitHub Actions performs lightweight validation on pull requests and pushes. The manual preview workflow builds an artefact; it does not upload to social platforms.
 
 ## Contributing
 
