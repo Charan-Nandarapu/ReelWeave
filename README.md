@@ -36,8 +36,6 @@ flowchart TD
  G --> H[Configured publishing integration]
 ```
 
-There is no mandatory human-approval stage in this workflow diagram.
-
 ## Documentation
 
 The `docs/` folder contains the detailed guides. Use the direct links below to open the guide for the task you are doing:
