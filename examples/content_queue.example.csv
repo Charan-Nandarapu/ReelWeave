@@ -1,2 +1,2 @@
 content_id,topic,verified_facts,source_url,language,status,generated_script,notes
-sample-ai-explainer-001,How large language models generate text,"A language model predicts tokens based on preceding context. The model is trained on text data. Output can be incorrect and should be checked.",https://example.com/research,English,PENDING,,
+sample-ai-explainer-001,How large language models generate text,"A language model predicts tokens based on preceding context. Training data influences model behaviour. Outputs can be incorrect and should be reviewed.",https://example.com/research,English,PENDING,,
