@@ -2,15 +2,12 @@
 
 ## Requirements
 
-- Python 3.11 or newer
-- FFmpeg and ffprobe available on `PATH`
-- Ollama running locally with a model suitable for structured JSON generation
-- A Pixabay API key for contextual media retrieval
-- Sufficient memory and disk space for the selected model and generated media
+Python 3.11+, FFmpeg/ffprobe, Ollama, and a machine with enough RAM/disk for your
+selected language model and generated media. A Pixabay API key is needed for
+automatic contextual stock-media retrieval. Kokoro may download model assets on
+first use; check its version's Python and PyTorch compatibility.
 
-Kokoro may download model assets on first use. Its language, voice set, and runtime dependencies should be checked against the Kokoro version installed on your machine.
-
-## 1. Clone and install
+## Install
 
 ```bash
 git clone https://github.com/Charan-Nandarapu/ReelWeave.git
@@ -21,76 +18,57 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-On Ubuntu/Debian, install FFmpeg and a font package:
+On Ubuntu/Debian:
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng
 ```
 
-Verify:
+Check `python --version`, `ffmpeg -version` and `ffprobe -version`.
 
-```bash
-python --version
-ffmpeg -version
-ffprobe -version
-```
+## Ollama
 
-## 2. Configure Ollama
-
-Install Ollama using its official installation instructions, start the service, then pull a model:
+Install Ollama using its official installation instructions, start the service,
+and pull a model that supports JSON responses:
 
 ```bash
 ollama pull qwen2.5:3b
 ollama list
 ```
 
-Copy the sample environment:
+Set `OLLAMA_URL` and `OLLAMA_MODEL` in `.env`. Defaults target
+`http://localhost:11434/api/chat`.
+
+## Environment and branding
 
 ```bash
 cp .env.example .env
-```
-
-Edit `.env` and set `OLLAMA_URL` and `OLLAMA_MODEL` to match your local installation. The defaults expect Ollama's local chat API at `http://localhost:11434/api/chat`.
-
-## 3. Configure media search
-
-Create an API key through Pixabay and set `PIXABAY_API_KEY` in `.env`. Do not paste the key into source files, queue CSVs, issue reports, or commits.
-
-Review Pixabay's current license and API conditions before using downloaded assets. The project saves a media manifest with the source page when provided.
-
-## 4. Configure branding
-
-```bash
 cp config/branding.example.json config/branding.json
 ```
 
-Edit channel name, watermark, tagline, colors, font, and optional logo path. Keep the logo file local; do not commit assets you do not own or have permission to redistribute.
+Edit your model, Pixabay API key, channel watermark, tagline, colors, and font.
+Do not commit `.env`, credentials, private assets, or tokens.
 
-## 5. Add a queue item
+## Queue
 
 ```bash
 cp examples/content_queue.example.csv data/content_queue.csv
 ```
 
-Replace the sample row with a unique content ID, a topic, and source facts you have reviewed. See [CONTENT_QUEUE.md](CONTENT_QUEUE.md).
+Replace the example row with a unique ID, topic and source facts you personally
+reviewed. See [CONTENT_QUEUE.md](CONTENT_QUEUE.md).
 
-## 6. Generate a preview
+## Preview
 
 ```bash
 python -m src.workflow.generate_preview --content-id sample-ai-explainer-001
 ```
 
-The expected outputs are in `data/output/`:
+Generated script, WAV audio, SRT captions and MP4 are placed in `data/output/`.
+Scene assets and a media manifest appear under `data/input/<content_id>/`.
 
-- `<content_id>_script.json`
-- `<content_id>_voice.wav`
-- `<content_id>_final.mp4`
-- `<content_id>.srt`
-
-Downloaded scene assets and their manifest are stored under `data/input/<content_id>/`.
-
-## 7. Validate
+## Tests
 
 ```bash
 python -m compileall -q src tests
@@ -99,21 +77,25 @@ python -m unittest discover -s tests -v
 
 ## Optional YouTube publishing
 
-The included YouTube adapter is separate from preview generation. It requires a Google Cloud project with YouTube Data API v3 enabled and an OAuth desktop application. Complete OAuth locally and store the resulting token at the path configured by `YOUTUBE_TOKEN_FILE` (default: `credentials/youtube-token.json`). The credentials directory is ignored by Git.
+Enable YouTube Data API v3 in your own Google Cloud project, create an OAuth
+desktop client and complete OAuth locally. Store the OAuth token at
+`credentials/youtube-token.json` (or set `YOUTUBE_TOKEN_FILE`). The credentials
+directory is ignored by Git.
 
-Run an explicit upload only after reviewing the finished video:
+After reviewing a generated video, run:
 
 ```bash
 python -m src.publishing.youtube_uploader --content-id sample-ai-explainer-001 --privacy private
 ```
 
-The default privacy is private. Public publishing should be an intentional operator decision. Keep platform API requirements and terms current.
+Privacy defaults to private. Public uploads must be an intentional decision.
+Review current YouTube API quotas and platform terms first.
 
 ## Troubleshooting
 
-- **Ollama connection refused:** ensure the service is running and `OLLAMA_URL` is correct.
-- **Model output is not valid JSON:** retry with a model that supports Ollama's JSON response format, or reduce prompt complexity.
-- **No media found:** refine scene visual queries or provide a locally licensed fallback asset.
-- **Kokoro audio error:** verify the supported Python/PyTorch combination for the installed Kokoro release.
-- **FFmpeg subtitle/font errors:** verify FFmpeg includes the subtitles and drawtext filters and that the configured font is installed.
-- **Memory pressure:** use a smaller Ollama model, close other workloads, or generate one item at a time.
+- Connection refused: start Ollama and verify the URL.
+- Invalid JSON: use a model that supports JSON mode or simplify the prompt.
+- No matching media: refine scene queries or supply licensed media locally.
+- Kokoro initialization errors: verify its supported Python/PyTorch combination.
+- Subtitle/font errors: confirm FFmpeg includes subtitles/drawtext and the font exists.
+- Low memory: use a smaller local model and process one item at a time.

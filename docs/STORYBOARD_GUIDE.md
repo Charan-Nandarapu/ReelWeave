@@ -1,46 +1,46 @@
 # Contextual visual storytelling
 
-A storyboard connects narration to a sequence of visual scenes. ReelWeave's generator requests 4–6 scenes and the normalizer checks that each scene's narration is an exact excerpt from the voiceover, in the same order.
+A storyboard connects a narration sequence to a sequence of visual scenes. ReelWeave
+requests 4–6 scenes and validates that each narration excerpt appears exactly in the
+voiceover and in the same order.
 
 ## Three visual modes
 
-### 1. Literal visuals
-Use when the narration discusses a visible object, process, product category, place, or action.
+### Literal
+Use when narration discusses a visible subject or process. Example: industrial
+robot assembly narration → search for industrial robotic assembly footage.
 
-Example: narration about a robot assembling a component → search for industrial robotic assembly footage.
+### Comparative
+Use when narration contrasts outcomes, capability or behaviour. Example: compare a
+well-performing model with a poor one using clearly contrasting visual metaphors.
 
-### 2. Comparative visuals
-Use when the narration contrasts two systems, behaviours, outcomes, or levels of capability.
+### Metaphorical
+Use when a concept is abstract. Example: a system becoming confused could be shown
+with a visual analogy for confusion.
 
-Example: narration compares a well-performing model with a poorly performing one → use clearly contrasting visual metaphors, provided the viewer can understand the comparison.
+## Rules of thumb
 
-### 3. Metaphorical visuals
-Use when an idea is abstract or difficult to depict directly.
-
-Example: narration describes a system getting confused → a visual metaphor for confusion may make the idea more accessible.
-
-## Practical scene-writing rules
-
-- Keep narration excerpts exact and consecutive.
+- Keep excerpts exact and consecutive.
 - Give each scene one concrete, searchable visual idea.
-- Prefer a visual that communicates the spoken meaning rather than a generic technology montage.
-- Make metaphor and humour understandable in context.
-- Do not present metaphorical footage as documentary evidence.
-- Avoid visuals that imply a person, organization, product, or event did something that the source does not support.
-- Use visual variety while preserving one coherent story arc.
+- Use meaningful visuals rather than generic technology montages.
+- Let humour and metaphor support the message.
+- Do not imply that a metaphor is documentary evidence.
+- Avoid implying that real people, organizations or products did something that the
+  source does not support.
+- Use visual variety while maintaining one coherent story arc.
 
-## Example storyboard
+## Example
 
 ```json
 [
   {
-    "narration": "A language model predicts the next token from the context it has received.",
-    "visual_query": "abstract sequence of words being predicted on a computer screen",
+    "narration": "A language model predicts the next token from the context it receives.",
+    "visual_query": "words appearing one by one on a computer display",
     "visual_type": "video"
   },
   {
     "narration": "Small changes in context can change the response.",
-    "visual_query": "two branching paths from the same starting point",
+    "visual_query": "two branching paths from one starting point",
     "visual_type": "video"
   }
 ]
