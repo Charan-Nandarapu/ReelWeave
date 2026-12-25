@@ -1,48 +1,49 @@
 # Architecture
 
-ReelWeave uses file-based hand-offs between the main stages.
+ReelWeave is organized as a pipeline of small stages with file-based hand-offs.
 
 ```mermaid
 flowchart LR
- A[CSV queue] --> B[Script generator]
- B --> C[Storyboard normalizer]
- C --> D[Scene media retrieval]
- B --> E[Kokoro TTS]
- D --> F[FFmpeg renderer]
- E --> F
- F --> G[Preview MP4]
- G --> H[Optional publishing adapter]
+    A[CSV queue] --> B[Script generator]
+    B --> C[Storyboard normalizer]
+    C --> D[Media provider]
+    B --> E[Kokoro TTS]
+    D --> F[FFmpeg renderer]
+    E --> F
+    F --> G[Preview MP4]
+    G --> H[Optional publisher]
 ```
 
-- `src/queue`: loads queue items and validates stable content IDs.
-- `src/ai`: uses Ollama to create structured scripts from reviewed facts.
-- `src/video/storyboard.py`: preserves exact narration excerpts and scene order.
-- `src/media`: retrieves contextual images/video and records a media manifest.
-- `src/audio`: synthesizes narration with Kokoro.
-- `src/video`: creates subtitles, overlays and vertical MP4 output.
-- `src/discovery`: finds candidate topics through RSS; it does not fact-check them.
-- `src/publishing`: optional YouTube upload adapter.
+## Components
 
-## Script contract
+- `src/queue`: reads queue items from a CSV file and validates content IDs.
+- `src/ai`: asks a local Ollama model to generate structured scripts from reviewed facts.
+- `src/video/storyboard.py`: preserves exact narration excerpts and orders visual scenes.
+- `src/media`: retrieves scene-specific assets and stores a media manifest.
+- `src/audio`: synthesizes narration using Kokoro.
+- `src/video`: adds subtitles, branding overlays, and renders vertical video.
+- `src/discovery`: finds candidate topics via RSS; it is a research aid, not a fact-verification system.
+- `src/publishing`: contains an optional YouTube upload adapter.
 
-Generated JSON includes title, hook, voiceover, on-screen text, caption, hashtags,
-fact-check notes and an ordered `visual_storyboard` array. Each scene contains the
-exact narration excerpt, a visual query and a media type.
+## Data contracts
 
-## Media contract
+A queue item has a stable, user-defined `content_id`, a topic, reviewed source facts, a source URL, and a language. The ID is used to name intermediate artefacts.
 
-Assets and metadata are stored at `data/input/<content_id>/media_manifest.json`.
-The manifest records local paths, provider page URL, creator metadata when returned,
-and the provider license label.
+The generated script JSON contains:
 
-## Review boundaries
+- `title`, `hook`, `voiceover`
+- `on_screen_text`, `caption`, `hashtags`
+- `fact_check_notes`
+- `visual_storyboard`: ordered records with narration excerpt, visual query, and media type
 
-The normalizer checks scene excerpts against the narration. RSS candidates and LLM
-outputs are not proof of factual accuracy. Operators must verify source claims and
-media rights. Visual metaphors must not be presented as documentary evidence.
+Each downloaded media record is stored in `data/input/<content_id>/media_manifest.json`. The manifest keeps the narration excerpt, selected query, local file path, source page, creator when provided, and license label.
+
+## Reliability and review boundaries
+
+The storyboard normalizer rejects excerpts that are not exact contiguous matches in narration order and creates a fallback storyboard when model output is malformed. Media retrieval uses bounded retries, a cache, host validation, and download-size limits.
+
+The project does not automatically establish that RSS article snippets are correct, that generated claims are true, or that a media asset is suitable for every use. Human review remains part of the publishing process.
 
 ## Publishing boundary
 
-Generation is separate from publishing. GitHub Actions only validates code and
-builds previews. The optional YouTube adapter defaults to private. Instagram
-publishing is not included in this release.
+Generation and publishing are separate operations. GitHub Actions in this repository only validates and builds previews. The YouTube adapter is an explicit command and defaults to private visibility. No Instagram adapter is included in this release.
