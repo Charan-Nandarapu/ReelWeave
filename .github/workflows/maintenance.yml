@@ -1,0 +1,59 @@
+name: AI Reels - Daily Maintenance
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run once daily at 03:30 UTC (09:00 AM IST).
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-reels-daily-maintenance
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install maintenance dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install gspread google-auth python-dotenv
+
+      - name: Restore Google service account
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          value = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")
+          if not value:
+              raise RuntimeError("Google service account secret is missing.")
+
+          path = Path("credentials/google-service-account.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(value, encoding="utf-8")
+          path.chmod(0o600)
+
+          print("Google service account restored securely.")
+          PY
+
+      - name: Clean Google Sheets rows older than 30 days
+        run: python -m src.maintenance.cleanup_google_sheets
